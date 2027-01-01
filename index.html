@@ -1,12 +1,58 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>THAI 2D</title>
 <style>
-:root{font-family:Roboto,Arial,sans-serif;color:#202329;background:#e8ecef}*{box-sizing:border-box}body{margin:0;background:#e8ecef}.top{display:none}nav{display:flex;gap:7px;overflow:auto;padding:9px;background:#17202b;position:sticky;top:0;z-index:5}nav button{font-size:12px;padding:8px 10px;border:1px solid #314564;border-radius:7px;background:#192942;color:#dce8fb;white-space:nowrap}nav button.active{background:#087f66;border-color:#e0c54c}main{padding:0;max-width:760px;margin:auto}.view{min-height:100vh}.panel{background:#fff;border:0;border-radius:16px;padding:14px;margin:12px 14px;box-shadow:0 4px 12px #0002}h2{font-size:17px;margin:0 0 12px}.muted{color:#888;font-size:12px}.status{font-size:12px;color:#607080;margin:8px 0}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:9px 7px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}th{color:#087f66}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}.tile{background:#f8eeee;padding:13px;border-radius:10px}.tile b{display:block;font-size:21px;color:#d63e50;margin-top:5px}.warn{color:#a65d00;line-height:1.5}#home{padding-bottom:40px;background:#e8ecef}.hero-bg{height:500px;background:linear-gradient(90deg,#17202b 0 50%,#ed1c35 50% 100%);border-radius:0 0 46px 46px;position:absolute;top:0;left:0;right:0;z-index:0}.home-content{position:relative;z-index:1;padding:14px 28px 30px}.brand-title{height:84px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;margin:0 0 42px;color:#292929}.live-card{height:460px;border-radius:38px;background:#fff;box-shadow:0 8px 18px #0002;padding:28px 22px;text-align:center}.big-number{font-size:clamp(92px,20vw,150px);font-weight:900;line-height:1.08;color:#009b70;margin:0 0 18px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,12vw,90px);padding:0 28px}.metric{background:#fbf0ef;border-radius:10px;padding:12px 4px;font-size:25px;font-weight:800}.metric span{display:block;color:#d63e50;font-size:26px;font-weight:500;margin-top:4px}.updated{font-size:23px;color:#888;margin-top:18px}.time-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:95px}.time-card{height:126px;border-radius:18px;background:#fff;box-shadow:0 4px 10px #0002;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:25px;font-weight:800}.time-card span{font-size:32px;color:#d63e50}.home-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}.home-actions button{height:72px;border:2px solid #dfc84a;border-radius:16px;background:#009e78;color:#fff;font-weight:800;font-size:20px}.ticker{white-space:nowrap;overflow:hidden;margin:120px -28px 0;font-size:28px;font-weight:800;color:#202329;padding:10px 0}@media(max-width:420px){.home-content{padding-left:16px;padding-right:16px}.brand-title{height:78px;font-size:27px}.live-card{height:430px;padding:25px 12px}.metrics{padding:0 8px;gap:18px}.metric{font-size:22px}.metric span{font-size:23px}.updated{font-size:18px}.time-grid{gap:9px;margin-top:80px}.time-card{height:110px;font-size:21px}.home-actions{gap:8px}.home-actions button{font-size:16px;height:64px}.ticker{margin-top:100px}}
+:root{font-family:Roboto,Arial,sans-serif;color:#202329;background:#e8ecef}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#e8ecef}
+main{padding:0;max-width:760px;margin:auto;height:100vh;overflow:hidden}
+.view{height:100vh;overflow:hidden}
+.panel{background:#fff;border:0;border-radius:16px;padding:14px;margin:12px 14px;box-shadow:0 4px 12px #0002}
+h2{font-size:17px;margin:0 0 12px}
+.muted{color:#888;font-size:12px}
+.status{font-size:11px;color:#607080;margin:4px 0 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{text-align:left;padding:9px 7px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}
+th{color:#087f66}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+.tile{background:#f8eeee;padding:13px;border-radius:10px}
+.tile b{display:block;font-size:21px;color:#d63e50;margin-top:5px}
+.warn{color:#a65d00;line-height:1.5}
+#home{padding-bottom:0;background:#e8ecef;position:relative;height:100vh}
+.hero-bg{height:45vh;background:linear-gradient(90deg,#17202b 0 50%,#ed1c35 50% 100%);border-radius:0 0 34px 34px;position:absolute;top:0;left:0;right:0;z-index:0}
+.home-content{position:relative;z-index:1;padding:8px 14px 6px;height:100%;display:flex;flex-direction:column;justify-content:space-between}
+.brand-title{height:52px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;margin:0 0 8px;color:#292929;box-shadow:0 4px 10px #0002}
+.live-card{flex:1;border-radius:28px;background:#fff;box-shadow:0 6px 14px #0002;padding:10px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:8px}
+.big-number{font-size:clamp(54px,14vw,86px);font-weight:900;line-height:1.05;color:#009b70;margin:0 0 6px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;padding:0 8px}
+.metric{background:#fbf0ef;border-radius:10px;padding:6px 4px;font-size:18px;font-weight:800}
+.metric span{display:block;color:#d63e50;font-size:18px;font-weight:500;margin-top:2px}
+.updated{font-size:14px;color:#888;margin-top:8px}
+.time-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.time-card{height:68px;border-radius:14px;background:#fff;box-shadow:0 3px 8px #0002;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+.time-card span{font-size:22px;color:#d63e50;line-height:1.1}
+.home-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.home-actions button{height:44px;border:2px solid #dfc84a;border-radius:12px;background:#009e78;color:#fff;font-weight:800;font-size:15px}
+.ticker{white-space:nowrap;overflow:hidden;margin:8px 0 2px;font-size:14px;font-weight:800;color:#202329;padding:2px 0}
+@media(max-width:420px){
+  .home-content{padding:8px 12px 6px}
+  .brand-title{height:48px;font-size:22px;margin-bottom:6px}
+  .live-card{border-radius:24px;padding:8px 10px}
+  .big-number{font-size:56px;margin-bottom:4px}
+  .metrics{gap:10px;padding:0 4px}
+  .metric{font-size:16px;padding:5px 2px}
+  .metric span{font-size:16px}
+  .updated{font-size:13px;margin-top:6px}
+  .time-grid{gap:6px}
+  .time-card{height:62px;font-size:14px;border-radius:12px}
+  .time-card span{font-size:20px}
+  .home-actions{gap:6px;margin-top:6px}
+  .home-actions button{font-size:13px;height:40px;border-radius:10px}
+  .ticker{font-size:13px;margin:6px 0 0}
+  .status{font-size:10px}
+}
 </style></head><body>
-<header>THAI 2D</header>
-<nav id="nav"><button class="active" data-tab="home">Home</button><button data-tab="thai">Thai 3D</button><button data-tab="history">2D History</button><button data-tab="history3d">3D History</button><button data-tab="holidays">Holidays</button><button data-tab="live">2D Live</button><button data-tab="live3d">3D Live</button></nav>
 <main>
 <section id="home" class="view">
 <div class="hero-bg"></div><div class="home-content">
@@ -26,12 +72,10 @@
 </main>
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script>
-// Set this to your deployed Render URL, e.g. https://thai2d-live-proxy.onrender.com
 const LIVE_PROXY_URL=(window.LIVE_PROXY_URL||'https://thai2d.set2d-live2026.workers.dev').replace(/\/$/,'');
 const base=LIVE_PROXY_URL;
 const $=id=>document.getElementById(id);
-function showTab(tab){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==tab)}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function showTab(tab){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==tab)}
 function esc(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function table(rows){if(!Array.isArray(rows)||!rows.length)return '<p>No records returned.</p>';let keys=[...new Set(rows.slice(0,100).flatMap(x=>x&&typeof x==='object'?Object.keys(x):[]))].slice(0,12);return '<table><tr>'+keys.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr>'+rows.slice(0,200).map(r=>'<tr>'+keys.map(k=>'<td>'+esc(typeof r[k]==='object'?JSON.stringify(r[k]):r[k])+'</td>').join('')+'</tr>').join('')+'</table>'}
 async function get(url,status,target,unwrap){try{let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json(),rows=unwrap(j);$(status).textContent='Updated '+new Date().toLocaleTimeString();$(target).innerHTML=Array.isArray(rows)?table(rows):'<pre>'+esc(JSON.stringify(rows,null,2))+'</pre>'}catch(e){$(status).textContent='Cannot load: '+e.message+' (browser CORS / HTTP restriction may apply)'}}
@@ -77,14 +121,12 @@ function startLive(){
    $('liveData').innerHTML=table(vals.map(([name,value])=>({name,value})));
    const rows=Array.isArray(d.d)?d.d:[];
    $('liveRows').innerHTML=table(rows);
-   // Original APK keeps the full d[] list and derives the time-card results
-   // from rows whose f flag is truthy, newest first.
    const marked=rows.filter(row=>row && row.f).slice().reverse();
    const slots=[['08:00','8:00 AM'],['10:00','10:00 AM'],['12:00','12:00 PM'],['14:00','2:00 PM'],['16:00','4:00 PM'],['18:00','6:00 PM']];
    $('homeTimes').innerHTML=slots.map(([t,label])=>{
      const row=marked.find(x=>String(x.dt??'').includes(t));
      const val=row?(row.w2??row.w??'?'):'?';
-     return '<div class="time"><b>'+label+'</b><strong>'+esc(val)+'</strong></div>';
+     return '<div class="time-card">'+label+'<span>'+esc(val)+'</span></div>';
    }).join('');
  });
 }
