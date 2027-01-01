@@ -23,7 +23,7 @@ a{color:#7fc1ff}.warn{color:#ffd58a;line-height:1.5}
 <nav id="nav">
 <button class="active" data-tab="home">Home</button><button data-tab="thai">Thai 3D Results</button>
 <button data-tab="history">History</button><button data-tab="history3d">3D History</button>
-<button data-tab="holidays">Holidays</button><button data-tab="live">2D Live</button>
+<button data-tab="holidays">Holidays</button><button data-tab="live">2D Live</button><button data-tab="live3d">3D Live</button>
 </nav>
 <main>
 <section id="home" class="view">
@@ -36,7 +36,8 @@ a{color:#7fc1ff}.warn{color:#ffd58a;line-height:1.5}
 <section id="history" class="view" hidden><div class="panel"><h2>History</h2><button onclick="loadHistory()">Refresh data</button><div class="status" id="historyStatus"></div><div id="historyData"></div></div></section>
 <section id="history3d" class="view" hidden><div class="panel"><h2>3D History</h2><button onclick="loadHistory3d()">Refresh data</button><div class="status" id="history3dStatus"></div><div id="history3dData"></div></div></section>
 <section id="holidays" class="view" hidden><div class="panel"><h2>Holidays</h2><button onclick="loadHolidays()">Refresh data</button><div class="status" id="holidaysStatus"></div><div id="holidaysData"></div></div></section>
-<section id="live" class="view" hidden><div class="panel"><h2>2D Live</h2><div class="status" id="liveStatus">Socket connection not started.</div><div class="grid" id="liveData"></div><p class="muted">APK bundle listens to Socket.IO event <code>live_price</code> on the service at port 3330.</p></div></section>
+<section id="live" class="view" hidden><div class="panel"><h2>2D Live</h2><div class="status" id="liveStatus">Connecting automatically…</div><div class="grid" id="liveData"></div><div id="liveRows"></div><p class="muted">Live updates are received automatically through the APK's Socket.IO event <code>live_price</code>.</p></div></section>
+<section id="live3d" class="view" hidden><div class="panel"><h2>3D Live</h2><div class="status" id="live3dStatus">Getting current live video…</div><div id="live3dFrame" style="width:100%;max-width:720px;margin:auto"></div><p class="muted">The video ID is refreshed automatically from the APK service.</p></div></section>
 </main>
 <script>
 const API={base:'http://139.59.103.80:3330',thai:'http://139.59.103.80:3330/get_thai3d_data?rowsPerPage=1000&page=0',history:'http://139.59.103.80:3330/get_history',history3d:'http://167.99.75.224:3000/get_history_3d',holidays:'http://139.59.103.80:3070/get_holidays'};
@@ -53,6 +54,45 @@ $('globalStatus').textContent='Endpoints extracted from assets/index.android.bun
 </script>
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script>
-if(window.io){try{const socket=io('http://139.59.103.80:3330',{transports:['websocket','polling'],timeout:8000});socket.on('connect',()=>$('liveStatus').textContent='Connected: '+socket.id);socket.on('connect_error',e=>$('liveStatus').textContent='Connection error: '+e.message);socket.on('disconnect',()=>$('liveStatus').textContent='Disconnected');socket.on('live_price',d=>{$('liveStatus').textContent='Live update received';let vals=[['SetD',d.s],['Value',d.v],['WinNum',d.w],['WinNum2',d.w2],['ResultDate',d.dt]]; $('liveData').innerHTML=vals.map(([k,v])=>'<div class="tile">'+esc(k)+'<b>'+esc(v)+'</b></div>').join('');if(Array.isArray(d.d))$('liveData').innerHTML+=table(d.d);});}catch(e){$('liveStatus').textContent=e.message;}}else{$('liveStatus').textContent='Socket.IO library could not load.';}
+/* APK endpoints extracted from the original React Native bundle.
+   Refreshing is automatic; no refresh button is required. */
+const AUTO_REFRESH_MS=60000;
+let refreshTimer=null, socket=null, lastLive=null;
+function setStatus(id,msg){const el=$(id);if(el)el.textContent=msg;}
+function loadAllAutomatically(){
+  loadThai(); loadHistory(); loadHistory3d(); loadHolidays(); load3dLive();
+  setStatus('globalStatus','Automatic update enabled · last checked '+new Date().toLocaleTimeString());
+}
+function load3dLive(){
+  fetch(API.base+'/get_ttdlive_id',{cache:'no-store'})
+   .then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();})
+   .then(j=>{
+      const id=typeof j==='string'?j:(j?.data??j?.videoId??j?.id);
+      if(!id)throw Error('No video ID in server response');
+      const clean=String(id).trim();
+      setStatus('live3dStatus','Live video connected · '+new Date().toLocaleTimeString());
+      $('live3dFrame').innerHTML='<div style="position:relative;padding-top:56.25%;background:#000;border-radius:10px;overflow:hidden"><iframe title="3D Live" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(clean)+'?autoplay=1&mute=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>';
+   }).catch(e=>setStatus('live3dStatus','Unable to retrieve live video: '+e.message));
+}
+function startLiveSocket(){
+ if(!window.io){setStatus('liveStatus','Socket.IO client library unavailable.');return;}
+ try{
+  socket=io(API.base,{transports:['websocket','polling'],reconnection:true,reconnectionAttempts:Infinity,reconnectionDelay:1000,reconnectionDelayMax:15000,timeout:20000});
+  socket.on('connect',()=>setStatus('liveStatus','Connected · waiting for live updates…'));
+  socket.on('disconnect',()=>setStatus('liveStatus','Disconnected · reconnecting automatically…'));
+  socket.on('connect_error',e=>setStatus('liveStatus','Connection issue · retrying: '+e.message));
+  socket.on('live_price',d=>{
+    lastLive=d;setStatus('liveStatus','Live data received · '+new Date().toLocaleTimeString());
+    const vals=[['SetD',d?.s],['Value',d?.v],['WinNum',d?.w],['WinNum2',d?.w2],['ResultDate',d?.dt]];
+    $('liveData').innerHTML=vals.map(([k,v])=>'<div class="tile">'+esc(k)+'<b>'+esc(v)+'</b></div>').join('');
+    $('liveRows').innerHTML=Array.isArray(d?.d)?table(d.d):'';
+  });
+ }catch(e){setStatus('liveStatus','Could not start live connection: '+e.message);}
+}
+loadAllAutomatically();
+startLiveSocket();
+refreshTimer=setInterval(loadAllAutomatically,AUTO_REFRESH_MS);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadAllAutomatically();if(socket&&!socket.connected)socket.connect();}});
+window.addEventListener('online',()=>{loadAllAutomatically();if(socket&&!socket.connected)socket.connect();});
 </script>
 </body></html>
