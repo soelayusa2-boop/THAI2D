@@ -27,7 +27,7 @@
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script>
 // Set this to your deployed Render URL, e.g. https://thai2d-live-proxy.onrender.com
-const LIVE_PROXY_URL=(window.LIVE_PROXY_URL||'https://YOUR-RENDER-SERVICE.onrender.com').replace(/\/$/,'');
+const LIVE_PROXY_URL=(window.LIVE_PROXY_URL||'https://thai2d.set2d-live2026.workers.dev').replace(/\/$/,'');
 const base=LIVE_PROXY_URL;
 const $=id=>document.getElementById(id);
 function showTab(tab){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==tab)}
