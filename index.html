@@ -70,10 +70,10 @@ th{color:#087f66}
 <section id="live" class="view" hidden><div class="panel"><h3>2D Live</h3><div id="liveStatus" class="status">Connecting…</div><div id="liveData"></div><div id="liveRows"></div></div></section>
 <section id="live3d" class="view" hidden><div class="panel"><h3>3D Live</h3><div id="live3dStatus" class="status">Loading…</div><div id="live3dFrame"></div></div></section>
 </main>
-<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script>
 const API_PROXY_URL='https://thai2d.set2d-live2026.workers.dev';
-const LIVE_PROXY_URL=(window.LIVE_PROXY_URL||'https://blank-relay-historic-preventing.trycloudflare.com').replace(/\/$/,'');
+const LIVE_PROXY_URL=API_PROXY_URL;
+const LIVE_WS_URL='wss://thai2d.set2d-live2026.workers.dev/live';
 const base=LIVE_PROXY_URL;
 const HISTORY_PROXY_URL=API_PROXY_URL;
 const $=id=>document.getElementById(id);
@@ -95,37 +95,53 @@ function refresh(){
   });
 }
 function startLive(){
- if(!window.io){$('liveStatus').textContent='Socket.IO client library did not load';return}
- const socket=io(LIVE_PROXY_URL,{
-   forceNew:true,
-   reconnection:true,
-   reconnectionAttempts:Infinity,
-   timeout:10000,
-   transports:['websocket','polling']
- });
- socket.on('connect',()=>$('liveStatus').textContent='Connected to existing live relay · waiting for original APK live_price event…');
- socket.on('disconnect',reason=>$('liveStatus').textContent='Relay disconnected ('+reason+') · reconnecting…');
- socket.on('connect_error',e=>$('liveStatus').textContent='Relay connection error: '+e.message);
- socket.on('upstream_status',d=>$('globalStatus').textContent='Original APK server: '+(d?.connected?'connected':'not connected')+(d?.message?' · '+d.message:''));
- socket.on('live_price',d=>{
-   if(!d||typeof d!=='object')return;
-   $('liveStatus').textContent='Original APK live data received · '+new Date().toLocaleTimeString();
-   $('homeWin').textContent=d.w??'--';
-   $('homeSet').textContent=d.s??'--';
-   $('homeValue').textContent=d.v??'--';
-   $('homeUpdated').textContent='Updated : '+(d.dt??'--');
-   const vals=[['SetD',d.s],['Value',d.v],['WinNum',d.w],['WinNum2',d.w2],['ResultDate',d.dt]];
-   $('liveData').innerHTML=table(vals.map(([name,value])=>({name,value})));
-   const rows=Array.isArray(d.d)?d.d:[];
-   $('liveRows').innerHTML=table(rows);
-   const marked=rows.filter(row=>row && row.f).slice().reverse();
-   const slots=[['08:00','8:00 AM'],['10:00','10:00 AM'],['12:00','12:00 PM'],['14:00','2:00 PM'],['16:00','4:00 PM'],['18:00','6:00 PM']];
-   $('homeTimes').innerHTML=slots.map(([t,label])=>{
-     const row=marked.find(x=>String(x.dt??'').includes(t));
-     const val=row?(row.w2??row.w??'?'):'?';
-     return '<div class="time-card">'+label+'<span>'+esc(val)+'</span></div>';
-   }).join('');
- });
+ let socket;
+ let retryDelay=2000;
+ function connect(){
+   socket=new WebSocket(LIVE_WS_URL);
+   socket.addEventListener('open',()=>{
+     retryDelay=2000;
+     $('liveStatus').textContent='Connected to Cloudflare Live relay · waiting for live data…';
+   });
+   socket.addEventListener('message',event=>{
+     let message;
+     try{message=JSON.parse(event.data)}catch{return}
+     if(message.type==='upstream_status'){
+       $('globalStatus').textContent='Original server: '+(message.connected?'connected':'disconnected');
+       if(!message.connected)$('liveStatus').textContent='Cloudflare connected · waiting for original server…';
+       return;
+     }
+     if(message.type!=='live_price')return;
+     const d=message.data;
+     if(!d||typeof d!=='object')return;
+     $('liveStatus').textContent='Live data received · '+new Date().toLocaleTimeString();
+     $('homeWin').textContent=d.w??'--';
+     $('homeSet').textContent=d.s??'--';
+     $('homeValue').textContent=d.v??'--';
+     $('homeUpdated').textContent='Updated : '+(d.dt??'--');
+     const vals=[['SetD',d.s],['Value',d.v],['WinNum',d.w],['WinNum2',d.w2],['ResultDate',d.dt]];
+     $('liveData').innerHTML=table(vals.map(([name,value])=>({name,value})));
+     const rows=Array.isArray(d.d)?d.d:[];
+     $('liveRows').innerHTML=table(rows);
+     const marked=rows.filter(row=>row && row.f).slice().reverse();
+     const slots=[['08:00','8:00 AM'],['10:00','10:00 AM'],['12:00','12:00 PM'],['14:00','2:00 PM'],['16:00','4:00 PM'],['18:00','6:00 PM']];
+     $('homeTimes').innerHTML=slots.map(([t,label])=>{
+       const row=marked.find(x=>String(x.dt??'').includes(t));
+       const val=row?(row.w2??row.w??'?'):'?';
+       return '<div class="time-card">'+label+'<span>'+esc(val)+'</span></div>';
+     }).join('');
+   });
+   socket.addEventListener('close',()=>{
+     $('liveStatus').textContent='Cloudflare relay disconnected · reconnecting…';
+     setTimeout(connect,retryDelay);
+     retryDelay=Math.min(retryDelay*2,30000);
+   });
+   socket.addEventListener('error',()=>{
+     $('liveStatus').textContent='Cloudflare WebSocket connection error';
+     try{socket.close()}catch{}
+   });
+ }
+ connect();
 }
 refresh();startLive();setInterval(refresh,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});window.addEventListener('online',refresh);
 </script></body></html>
