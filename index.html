@@ -74,6 +74,7 @@ th{color:#087f66}
 <script>
 const LIVE_PROXY_URL=(window.LIVE_PROXY_URL||'https://thai2d.set2d-live2026.workers.dev').replace(/\/$/,'');
 const base=LIVE_PROXY_URL;
+const HISTORY_PROXY_URL='https://blank-relay-historic-preventing.trycloudflare.com';
 const $=id=>document.getElementById(id);
 function showTab(tab){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==tab)}
 function esc(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -81,7 +82,7 @@ function table(rows){if(!Array.isArray(rows)||!rows.length)return '<p>No records
 async function get(url,status,target,unwrap){try{let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json(),rows=unwrap(j);$(status).textContent='Updated '+new Date().toLocaleTimeString();$(target).innerHTML=Array.isArray(rows)?table(rows):'<pre>'+esc(JSON.stringify(rows,null,2))+'</pre>'}catch(e){$(status).textContent='Cannot load: '+e.message+' (browser CORS / HTTP restriction may apply)'}}
 function refresh(){
   get(base+'/api/thai3d','thaiStatus','thaiData',j=>j?.data?.rows??j);
-  get(base+'/api/history','historyStatus','historyData',j=>j?.Data??j);
+  get(HISTORY_PROXY_URL+'/api/history','historyStatus','historyData',j=>j?.Data??j);
   get(base+'/api/history3d','history3dStatus','history3dData',j=>j?.Data??j);
   get(base+'/api/holidays','holidaysStatus','holidaysData',j=>j?.data??j?.Data??j);
   get(base+'/api/ttdlive','live3dStatus','live3dFrame',j=>{
