@@ -61,7 +61,7 @@ th{color:#087f66}
 <div class="time-grid" id="homeTimes"><div class="time-card">8:00 AM<span>?</span></div><div class="time-card">10:00 AM<span>?</span></div><div class="time-card">12:00 PM<span>?</span></div><div class="time-card">2:00 PM<span>?</span></div><div class="time-card">4:00 PM<span>?</span></div><div class="time-card">6:00 PM<span>?</span></div></div>
 <div class="home-actions"><button onclick="showTab('thai')">Thai 3D</button><button onclick="showTab('history')">2D History</button><button onclick="showTab('live3d')">3D Live</button></div>
 <div class="ticker">ထိုင်း 2D Live · နေ့စဉ်ရလဒ်များကို အလိုအလျောက် ပြသပေးနေပါသည် · THAI 2D LIVE</div>
-<div class="status" id="globalStatus">Connecting to secure relay for original APK live service…</div>
+<div class="status" id="globalStatus">Connecting to original APK live relay…</div>
 </div></section>
 <section id="thai" class="view" hidden><div class="panel"><h3>Thai 3D Results</h3><div id="thaiStatus" class="status"></div><div id="thaiData"></div></div></section>
 <section id="history" class="view" hidden><div class="panel"><h3>2D History</h3><div id="historyStatus" class="status"></div><div id="historyData"></div></div></section>
@@ -72,20 +72,21 @@ th{color:#087f66}
 </main>
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script>
+const API_PROXY_URL='https://thai2d.set2d-live2026.workers.dev';
 const LIVE_PROXY_URL=(window.LIVE_PROXY_URL||'https://blank-relay-historic-preventing.trycloudflare.com').replace(/\/$/,'');
 const base=LIVE_PROXY_URL;
-const HISTORY_PROXY_URL='https://blank-relay-historic-preventing.trycloudflare.com';
+const HISTORY_PROXY_URL=API_PROXY_URL;
 const $=id=>document.getElementById(id);
 function showTab(tab){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==tab)}
 function esc(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function table(rows){if(!Array.isArray(rows)||!rows.length)return '<p>No records returned.</p>';let keys=[...new Set(rows.slice(0,100).flatMap(x=>x&&typeof x==='object'?Object.keys(x):[]))].slice(0,12);return '<table><tr>'+keys.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr>'+rows.slice(0,200).map(r=>'<tr>'+keys.map(k=>'<td>'+esc(typeof r[k]==='object'?JSON.stringify(r[k]):r[k])+'</td>').join('')+'</tr>').join('')+'</table>'}
-async function get(url,status,target,unwrap){try{let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json(),rows=unwrap(j);$(status).textContent='Updated '+new Date().toLocaleTimeString();$(target).innerHTML=Array.isArray(rows)?table(rows):'<pre>'+esc(JSON.stringify(rows,null,2))+'</pre>'}catch(e){$(status).textContent='Cannot load: '+e.message+' (browser CORS / HTTP restriction may apply)'}}
+function table(rows){if(!Array.isArray(rows)||!rows.length)return '<p>No records returned.</p>';let keys=[...new Set(rows.slice(0,100).flatMap(x=>x&&typeof x==='object'?Object.keys(x):[]))].slice(0,12);return '<table><tr>'+keys.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr>'+rows.slice(0,200).map(r=>'<tr>'+keys.map(k=>'<td>'+esc(typeof r[k]==='object'?JSON.stringify(r[k]):r[k])+'</td>').join('')+'</tr>').join('')}</table>'}
+async function get(url,status,target,unwrap){try{let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json(),rows=unwrap(j);$(status).textContent='Updated '+new Date().toLocaleTimeString();$(target).innerHTML=Array.isArray(rows)?table(rows):'<pre>'+esc(JSON.stringify(rows,null,2))+'</pre>'}catch(e){$(status).textContent='Cannot load: '+e.message}}
 function refresh(){
-  get(base+'/api/thai3d','thaiStatus','thaiData',j=>j?.data?.rows??j);
+  get(API_PROXY_URL+'/api/thai3d','thaiStatus','thaiData',j=>j?.data?.rows??j);
   get(HISTORY_PROXY_URL+'/api/history','historyStatus','historyData',j=>j?.Data??j);
   get(base+'/api/history3d','history3dStatus','history3dData',j=>j?.Data??j);
   get(base+'/api/holidays','holidaysStatus','holidaysData',j=>j?.data??j?.Data??j);
-  get(base+'/api/ttdlive','live3dStatus','live3dFrame',j=>{
+  get(API_PROXY_URL+'/api/ttdlive','live3dStatus','live3dFrame',j=>{
     let id=j?.data??j?.videoId??j?.id??j;
     if(typeof id==='string' && id.trim()){
       $('live3dFrame').innerHTML='<iframe style="width:100%;aspect-ratio:16/9;border:0" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id.trim())+'?autoplay=1&mute=1" allow="autoplay;encrypted-media" allowfullscreen></iframe>';
@@ -95,11 +96,6 @@ function refresh(){
 }
 function startLive(){
  if(!window.io){$('liveStatus').textContent='Socket.IO client library did not load';return}
- if(LIVE_PROXY_URL.includes('YOUR-RENDER-SERVICE')){
-   $('liveStatus').textContent='Set LIVE_PROXY_URL to your deployed HTTPS proxy URL first.';
-   $('globalStatus').textContent='Proxy URL is not configured. See README in the download package.';
-   return;
- }
  const socket=io(LIVE_PROXY_URL,{
    forceNew:true,
    reconnection:true,
@@ -107,7 +103,7 @@ function startLive(){
    timeout:10000,
    transports:['websocket','polling']
  });
- socket.on('connect',()=>$('liveStatus').textContent='Connected to HTTPS relay · waiting for original APK live_price event…');
+ socket.on('connect',()=>$('liveStatus').textContent='Connected to existing live relay · waiting for original APK live_price event…');
  socket.on('disconnect',reason=>$('liveStatus').textContent='Relay disconnected ('+reason+') · reconnecting…');
  socket.on('connect_error',e=>$('liveStatus').textContent='Relay connection error: '+e.message);
  socket.on('upstream_status',d=>$('globalStatus').textContent='Original APK server: '+(d?.connected?'connected':'not connected')+(d?.message?' · '+d.message:''));
