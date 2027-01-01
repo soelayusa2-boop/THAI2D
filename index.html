@@ -15,7 +15,7 @@
 <div class="time-grid" id="homeTimes"><div class="time-card">8:00 AM<span>?</span></div><div class="time-card">10:00 AM<span>?</span></div><div class="time-card">12:00 PM<span>?</span></div><div class="time-card">2:00 PM<span>?</span></div><div class="time-card">4:00 PM<span>?</span></div><div class="time-card">6:00 PM<span>?</span></div></div>
 <div class="home-actions"><button onclick="showTab('thai')">Thai 3D</button><button onclick="showTab('history')">2D History</button><button onclick="showTab('live3d')">3D Live</button></div>
 <div class="ticker">ထိုင်း 2D Live · နေ့စဉ်ရလဒ်များကို အလိုအလျောက် ပြသပေးနေပါသည် · THAI 2D LIVE</div>
-<div class="status" id="globalStatus">Connecting to original APK live service…</div>
+<div class="status" id="globalStatus">Connecting to secure relay for original APK live service…</div>
 </div></section>
 <section id="thai" class="view" hidden><div class="panel"><h3>Thai 3D Results</h3><div id="thaiStatus" class="status"></div><div id="thaiData"></div></div></section>
 <section id="history" class="view" hidden><div class="panel"><h3>2D History</h3><div id="historyStatus" class="status"></div><div id="historyData"></div></div></section>
@@ -26,14 +26,67 @@
 </main>
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script>
-const base='http://139.59.103.80:3330';
+// Set this to your deployed Render URL, e.g. https://thai2d-live-proxy.onrender.com
+const LIVE_PROXY_URL=(window.LIVE_PROXY_URL||'https://YOUR-RENDER-SERVICE.onrender.com').replace(/\/$/,'');
+const base=LIVE_PROXY_URL;
 const $=id=>document.getElementById(id);
 function showTab(tab){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==tab)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function esc(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function table(rows){if(!Array.isArray(rows)||!rows.length)return '<p>No records returned.</p>';let keys=[...new Set(rows.slice(0,100).flatMap(x=>x&&typeof x==='object'?Object.keys(x):[]))].slice(0,12);return '<table><tr>'+keys.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr>'+rows.slice(0,200).map(r=>'<tr>'+keys.map(k=>'<td>'+esc(typeof r[k]==='object'?JSON.stringify(r[k]):r[k])+'</td>').join('')+'</tr>').join('')+'</table>'}
 async function get(url,status,target,unwrap){try{let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json(),rows=unwrap(j);$(status).textContent='Updated '+new Date().toLocaleTimeString();$(target).innerHTML=Array.isArray(rows)?table(rows):'<pre>'+esc(JSON.stringify(rows,null,2))+'</pre>'}catch(e){$(status).textContent='Cannot load: '+e.message+' (browser CORS / HTTP restriction may apply)'}}
-function refresh(){get(base+'/get_thai3d_data?rowsPerPage=1000&page=0','thaiStatus','thaiData',j=>j?.data?.rows??j);get(base+'/get_history','historyStatus','historyData',j=>j?.Data??j);get('http://167.99.75.224:3000/get_history_3d','history3dStatus','history3dData',j=>j);get('http://139.59.103.80:3070/get_holidays','holidaysStatus','holidaysData',j=>j?.data??j?.Data??j);get(base+'/get_ttdlive_id','live3dStatus','live3dFrame',j=>{let id=j?.data??j?.videoId??j?.id??j;if(typeof id==='string')$('live3dFrame').innerHTML='<iframe style="width:100%;aspect-ratio:16/9;border:0" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&mute=1" allow="autoplay;encrypted-media" allowfullscreen></iframe>';return j})}
-function startLive(){if(!window.io){$('liveStatus').textContent='Socket.IO library did not load';return}let s=io(base,{transports:['websocket','polling'],reconnection:true,reconnectionAttempts:Infinity,reconnectionDelay:1000,reconnectionDelayMax:15000});s.on('connect',()=>$('liveStatus').textContent='Connected · waiting for live result');s.on('disconnect',()=>$('liveStatus').textContent='Disconnected · reconnecting');s.on('connect_error',e=>$('liveStatus').textContent='Connection issue · retrying '+e.message);s.on('live_price',d=>{ $('liveStatus').textContent='Live updated '+new Date().toLocaleTimeString();$('homeWin').textContent=d?.w??'--';$('homeSet').textContent=d?.s??'--';$('homeValue').textContent=d?.v??'--';$('homeUpdated').textContent='Updated : '+(d?.dt??new Date().toLocaleString());let vals=[['SetD',d?.s],['Value',d?.v],['WinNum',d?.w],['WinNum2',d?.w2],['ResultDate',d?.dt]];$('liveData').innerHTML=table(vals.map(([name,value])=>({name,value})));if(Array.isArray(d?.d)){$('liveRows').innerHTML=table(d.d);let slots=[['08:00','8:00 AM'],['10:00','10:00 AM'],['12:00','12:00 PM'],['14:00','2:00 PM'],['16:00','4:00 PM'],['18:00','6:00 PM']];$('homeTimes').innerHTML=slots.map(([t,label])=>{let row=d.d.find(x=>String(x.dt??x.time??'').includes(t));let val=row?(row.w2??row.w??row.value??'?'):'?';return '<div class="time"><b>'+label+'</b><strong>'+esc(val)+'</strong></div>'}).join('')}})}
+function refresh(){
+  get(base+'/api/thai3d','thaiStatus','thaiData',j=>j?.data?.rows??j);
+  get(base+'/api/history','historyStatus','historyData',j=>j?.Data??j);
+  get(base+'/api/history3d','history3dStatus','history3dData',j=>j?.Data??j);
+  get(base+'/api/holidays','holidaysStatus','holidaysData',j=>j?.data??j?.Data??j);
+  get(base+'/api/ttdlive','live3dStatus','live3dFrame',j=>{
+    let id=j?.data??j?.videoId??j?.id??j;
+    if(typeof id==='string' && id.trim()){
+      $('live3dFrame').innerHTML='<iframe style="width:100%;aspect-ratio:16/9;border:0" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id.trim())+'?autoplay=1&mute=1" allow="autoplay;encrypted-media" allowfullscreen></iframe>';
+    }
+    return j;
+  });
+}
+function startLive(){
+ if(!window.io){$('liveStatus').textContent='Socket.IO client library did not load';return}
+ if(LIVE_PROXY_URL.includes('YOUR-RENDER-SERVICE')){
+   $('liveStatus').textContent='Set LIVE_PROXY_URL to your deployed HTTPS proxy URL first.';
+   $('globalStatus').textContent='Proxy URL is not configured. See README in the download package.';
+   return;
+ }
+ const socket=io(LIVE_PROXY_URL,{
+   forceNew:true,
+   reconnection:true,
+   reconnectionAttempts:Infinity,
+   timeout:10000,
+   transports:['websocket']
+ });
+ socket.on('connect',()=>$('liveStatus').textContent='Connected to HTTPS relay · waiting for original APK live_price event…');
+ socket.on('disconnect',reason=>$('liveStatus').textContent='Relay disconnected ('+reason+') · reconnecting…');
+ socket.on('connect_error',e=>$('liveStatus').textContent='Relay connection error: '+e.message);
+ socket.on('upstream_status',d=>$('globalStatus').textContent='Original APK server: '+(d?.connected?'connected':'not connected')+(d?.message?' · '+d.message:''));
+ socket.on('live_price',d=>{
+   if(!d||typeof d!=='object')return;
+   $('liveStatus').textContent='Original APK live data received · '+new Date().toLocaleTimeString();
+   $('homeWin').textContent=d.w??'--';
+   $('homeSet').textContent=d.s??'--';
+   $('homeValue').textContent=d.v??'--';
+   $('homeUpdated').textContent='Updated : '+(d.dt??'--');
+   const vals=[['SetD',d.s],['Value',d.v],['WinNum',d.w],['WinNum2',d.w2],['ResultDate',d.dt]];
+   $('liveData').innerHTML=table(vals.map(([name,value])=>({name,value})));
+   const rows=Array.isArray(d.d)?d.d:[];
+   $('liveRows').innerHTML=table(rows);
+   // Original APK keeps the full d[] list and derives the time-card results
+   // from rows whose f flag is truthy, newest first.
+   const marked=rows.filter(row=>row && row.f).slice().reverse();
+   const slots=[['08:00','8:00 AM'],['10:00','10:00 AM'],['12:00','12:00 PM'],['14:00','2:00 PM'],['16:00','4:00 PM'],['18:00','6:00 PM']];
+   $('homeTimes').innerHTML=slots.map(([t,label])=>{
+     const row=marked.find(x=>String(x.dt??'').includes(t));
+     const val=row?(row.w2??row.w??'?'):'?';
+     return '<div class="time"><b>'+label+'</b><strong>'+esc(val)+'</strong></div>';
+   }).join('');
+ });
+}
 refresh();startLive();setInterval(refresh,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});window.addEventListener('online',refresh);
 </script></body></html>
