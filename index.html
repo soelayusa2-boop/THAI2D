@@ -34,7 +34,12 @@ th{color:#087f66}
 .time-card span{font-size:18px;color:#d63e50;line-height:1.1}
 .home-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px;flex-shrink:0}
 .home-actions button{height:38px;border:2px solid #dfc84a;border-radius:10px;background:#009e78;color:#fff;font-weight:800;font-size:13px}
-.ticker{white-space:nowrap;overflow:hidden;margin:4px 0 2px;font-size:12px;font-weight:800;color:#202329;padding:2px 0;flex-shrink:0}
+.ticker{white-space:nowrap;overflow:hidden;margin:6px 0 2px;font-size:15px;font-weight:800;color:#202329;padding:4px 0;flex-shrink:0;position:relative;width:100%}
+.ticker-text{display:inline-block;padding-left:100%;animation:marquee 8s linear infinite;font-family:"Padauk","Myanmar Text",Roboto,Arial,sans-serif}
+@keyframes marquee{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(-100%)}
+}
 @media(max-width:420px){
   .home-content{padding:6px 10px 4px}
   .brand-title{height:40px;font-size:19px;margin-bottom:5px}
@@ -49,7 +54,7 @@ th{color:#087f66}
   .time-card span{font-size:17px}
   .home-actions{gap:5px;margin-top:5px}
   .home-actions button{font-size:12px;height:34px;border-radius:9px}
-  .ticker{font-size:11px;margin:3px 0 0}
+  .ticker{font-size:15px;margin:5px 0 0}
   .status{font-size:9px}
 }
 </style></head><body>
@@ -60,7 +65,7 @@ th{color:#087f66}
 <div class="live-card"><div class="big-number" id="homeWin">--</div><div class="metrics"><div class="metric">SET<span id="homeSet">--</span></div><div class="metric">VALUE<span id="homeValue">--</span></div></div><div class="updated" id="homeUpdated">Waiting for live data…</div></div>
 <div class="time-grid" id="homeTimes"><div class="time-card">8:00 AM<span>?</span></div><div class="time-card">10:00 AM<span>?</span></div><div class="time-card">12:00 PM<span>?</span></div><div class="time-card">2:00 PM<span>?</span></div><div class="time-card">4:00 PM<span>?</span></div><div class="time-card">6:00 PM<span>?</span></div></div>
 <div class="home-actions"><button onclick="showTab('thai')">Thai 3D</button><button onclick="showTab('history')">2D History</button><button onclick="showTab('live3d')">3D Live</button></div>
-<div class="ticker">ထိုင်း 2D Live · နေ့စဉ်ရလဒ်များကို အလိုအလျောက် ပြသပေးနေပါသည် · THAI 2D LIVE</div>
+<div class="ticker"><span class="ticker-text">တနင်္လာနေ့တိုင်းပိတ်ပါသည်</span></div>
 <div class="status" id="globalStatus">Connecting to original APK live relay…</div>
 </div></section>
 <section id="thai" class="view" hidden><div class="panel"><h3>Thai 3D Results</h3><div id="thaiStatus" class="status"></div><div id="thaiData"></div></div></section>
