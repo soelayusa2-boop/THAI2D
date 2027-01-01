@@ -1,1 +1,166 @@
-
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>THAI 2D</title>
+<style>
+:root{font-family:Roboto,Arial,sans-serif;color:#202329;background:#e8ecef}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#e8ecef}
+main{padding:0;max-width:760px;margin:auto;height:100vh;overflow:hidden}
+.view{height:100vh;overflow:hidden}
+.panel{background:#fff;border:0;border-radius:16px;padding:14px;margin:12px 14px;box-shadow:0 4px 12px #0002}
+h2{font-size:17px;margin:0 0 12px}
+.muted{color:#888;font-size:12px}
+.status{font-size:10px;color:#607080;margin:4px 0 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{text-align:left;padding:9px 7px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}
+th{color:#087f66}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+.tile{background:#f8eeee;padding:13px;border-radius:10px}
+.tile b{display:block;font-size:21px;color:#d63e50;margin-top:5px}
+.warn{color:#a65d00;line-height:1.5}
+#home{padding-bottom:0;background:#e8ecef;position:relative;height:100vh}
+.hero-bg{height:42vh;background:linear-gradient(90deg,#17202b 0 50%,#ed1c35 50% 100%);border-radius:0 0 30px 30px;position:absolute;top:0;left:0;right:0;z-index:0}
+.home-content{position:relative;z-index:1;padding:10px 14px 6px;height:100%;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
+.brand-title{height:44px;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;margin:18px 0 6px;color:#292929;box-shadow:0 4px 10px #0002;flex-shrink:0;position:sticky;top:0;z-index:3}
+.live-card{flex:0 1 auto;height:36vh;max-height:300px;min-height:150px;border-radius:24px;background:#fff;box-shadow:0 6px 14px #0002;padding:6px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 8px;width:100%;overflow:hidden}
+.big-number{font-size:clamp(42px,11vw,70px);font-weight:900;line-height:1.05;color:#009b70;margin:0 0 4px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;padding:0 6px}
+.metric{background:#fbf0ef;border-radius:10px;padding:5px 4px;font-size:16px;font-weight:800}
+.metric span{display:block;color:#d63e50;font-size:16px;font-weight:500;margin-top:2px}
+.updated{font-size:12px;color:#888;margin-top:6px}
+.time-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:0;flex-shrink:0}
+.time-card{height:56px;border-radius:12px;background:#fff;box-shadow:0 3px 8px #0002;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.time-card span{font-size:18px;color:#d63e50;line-height:1.1}
+.home-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px;flex-shrink:0}
+.home-actions button{height:38px;border:2px solid #dfc84a;border-radius:10px;background:#009e78;color:#fff;font-weight:800;font-size:13px}
+.ticker{white-space:nowrap;overflow:hidden;margin:6px 0 2px;font-size:15px;font-weight:800;color:#202329;padding:4px 0;flex-shrink:0;position:relative;width:100%}
+.ticker-text{display:inline-block;padding-left:100%;animation:marquee 8s linear infinite;font-family:"Padauk","Myanmar Text",Roboto,Arial,sans-serif}
+@keyframes marquee{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(-100%)}
+}
+@media(max-width:420px){
+  .home-content{padding:8px 10px 4px}
+  .brand-title{height:40px;font-size:19px;margin:14px 0 5px}
+  .live-card{border-radius:20px;height:34vh;max-height:270px;min-height:140px;padding:4px 8px;margin-bottom:6px}
+  .big-number{font-size:44px;margin-bottom:2px}
+  .metrics{gap:8px;padding:0 2px}
+  .metric{font-size:14px;padding:4px 2px}
+  .metric span{font-size:14px}
+  .updated{font-size:11px;margin-top:4px}
+  .time-grid{gap:5px}
+  .time-card{height:52px;font-size:12px;border-radius:10px}
+  .time-card span{font-size:17px}
+  .home-actions{gap:5px;margin-top:5px}
+  .home-actions button{font-size:12px;height:34px;border-radius:9px}
+  .ticker{font-size:15px;margin:5px 0 0}
+  .status{font-size:9px}
+}
+@media(max-height:700px){
+  .home-content{padding:6px 10px 4px}
+  .brand-title{height:36px;font-size:17px;margin:10px 0 4px}
+  .live-card{height:32vh;max-height:240px;min-height:120px;padding:4px 8px;margin-bottom:4px}
+  .big-number{font-size:38px}
+  .metric{font-size:13px;padding:3px 2px}
+  .metric span{font-size:13px}
+  .updated{font-size:10px;margin-top:3px}
+  .time-card{height:46px;font-size:11px}
+  .time-card span{font-size:15px}
+  .home-actions button{height:32px;font-size:11px}
+  .ticker{font-size:13px;margin:4px 0 0}
+  .status{font-size:9px}
+}
+</style></head><body>
+<main>
+<section id="home" class="view">
+<div class="hero-bg"></div><div class="home-content">
+<div class="brand-title">THAI 2D</div>
+<div class="live-card"><div class="big-number" id="homeWin">--</div><div class="metrics"><div class="metric">SET<span id="homeSet">--</span></div><div class="metric">VALUE<span id="homeValue">--</span></div></div><div class="updated" id="homeUpdated">Waiting for live data…</div></div>
+<div class="time-grid" id="homeTimes"><div class="time-card">8:00 AM<span>?</span></div><div class="time-card">10:00 AM<span>?</span></div><div class="time-card">12:00 PM<span>?</span></div><div class="time-card">2:00 PM<span>?</span></div><div class="time-card">4:00 PM<span>?</span></div><div class="time-card">6:00 PM<span>?</span></div></div>
+<div class="home-actions"><button onclick="showTab('thai')">Thai 3D</button><button onclick="showTab('history')">2D History</button><button onclick="showTab('live3d')">3D Live</button></div>
+<div class="ticker"><span class="ticker-text">တနင်္လာနေ့တိုင်းပိတ်ပါသည်</span></div>
+<div class="status" id="globalStatus">Connecting to original APK live relay…</div>
+</div></section>
+<section id="thai" class="view" hidden><div class="panel"><h3>Thai 3D Results</h3><div id="thaiStatus" class="status"></div><div id="thaiData"></div></div></section>
+<section id="history" class="view" hidden><div class="panel"><h3>2D History</h3><div id="historyStatus" class="status"></div><div id="historyData"></div></div></section>
+<section id="history3d" class="view" hidden><div class="panel"><h3>3D History</h3><div id="history3dStatus" class="status"></div><div id="history3dData"></div></div></section>
+<section id="holidays" class="view" hidden><div class="panel"><h3>Holidays</h3><div id="holidaysStatus" class="status"></div><div id="holidaysData"></div></div></section>
+<section id="live" class="view" hidden><div class="panel"><h3>2D Live</h3><div id="liveStatus" class="status">Connecting…</div><div id="liveData"></div><div id="liveRows"></div></div></section>
+<section id="live3d" class="view" hidden><div class="panel"><h3>3D Live</h3><div id="live3dStatus" class="status">Loading…</div><div id="live3dFrame"></div></div></section>
+</main>
+<script>
+const API_PROXY_URL='https://thai2d.set2d-live2026.workers.dev';
+const LIVE_PROXY_URL='https://blank-relay-historic-preventing.trycloudflare.com';
+const LIVE_WS_URL='wss://thai2d-live.set2d-live2026.workers.dev/live';
+const base=LIVE_PROXY_URL;
+const HISTORY_PROXY_URL=API_PROXY_URL;
+const $=id=>document.getElementById(id);
+function showTab(tab){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==tab)}
+function esc(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function table(rows){if(!Array.isArray(rows)||!rows.length)return '<p>No records returned.</p>';let keys=[...new Set(rows.slice(0,100).flatMap(x=>x&&typeof x==='object'?Object.keys(x):[]))].slice(0,12);return '<table><tr>'+keys.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr>'+rows.slice(0,200).map(r=>'<tr>'+keys.map(k=>'<td>'+esc(typeof r[k]==='object'?JSON.stringify(r[k]):r[k])+'</td>').join('')+'</tr>').join('')+'</table>'}
+async function get(url,status,target,unwrap){try{let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json(),rows=unwrap(j);$(status).textContent='Updated '+new Date().toLocaleTimeString();$(target).innerHTML=Array.isArray(rows)?table(rows):'<pre>'+esc(JSON.stringify(rows,null,2))+'</pre>'}catch(e){$(status).textContent='Cannot load: '+e.message}}
+function refresh(){
+  get(API_PROXY_URL+'/api/thai3d','thaiStatus','thaiData',j=>j?.data?.rows??j);
+  get(HISTORY_PROXY_URL+'/api/history','historyStatus','historyData',j=>j?.Data??j);
+  get(base+'/api/history3d','history3dStatus','history3dData',j=>j?.Data??j);
+  get(base+'/api/holidays','holidaysStatus','holidaysData',j=>j?.data??j?.Data??j);
+  get(API_PROXY_URL+'/api/ttdlive','live3dStatus','live3dFrame',j=>{
+    let id=j?.data??j?.videoId??j?.id??j;
+    if(typeof id==='string' && id.trim()){
+      $('live3dFrame').innerHTML='<iframe style="width:100%;aspect-ratio:16/9;border:0" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id.trim())+'?autoplay=1&mute=1" allow="autoplay;encrypted-media" allowfullscreen></iframe>';
+    }
+    return j;
+  });
+}
+function startLive(){
+ let socket;
+ let retryDelay=2000;
+ function connect(){
+   socket=new WebSocket(LIVE_WS_URL);
+   socket.addEventListener('open',()=>{
+     retryDelay=2000;
+     $('liveStatus').textContent='Connected to Cloudflare Live relay · waiting for live data…';
+   });
+   socket.addEventListener('message',event=>{
+     let message;
+     try{message=JSON.parse(event.data)}catch{return}
+     if(message.type==='upstream_status'){
+       $('globalStatus').textContent='Original server: '+(message.connected?'connected':'disconnected');
+       if(!message.connected)$('liveStatus').textContent='Cloudflare connected · waiting for original server…';
+       return;
+     }
+     if(message.type!=='live_price')return;
+     const d=message.data;
+     if(!d||typeof d!=='object')return;
+     $('liveStatus').textContent='Live data received · '+new Date().toLocaleTimeString();
+     $('homeWin').textContent=d.w??'--';
+     $('homeSet').textContent=d.s??'--';
+     $('homeValue').textContent=d.v??'--';
+     $('homeUpdated').textContent='Updated : '+(d.dt??'--');
+     const vals=[['SetD',d.s],['Value',d.v],['WinNum',d.w],['WinNum2',d.w2],['ResultDate',d.dt]];
+     $('liveData').innerHTML=table(vals.map(([name,value])=>({name,value})));
+     const rows=Array.isArray(d.d)?d.d:[];
+     $('liveRows').innerHTML=table(rows);
+     const marked=rows.filter(row=>row && row.f).slice().reverse();
+     const slots=[['08:00','8:00 AM'],['10:00','10:00 AM'],['12:00','12:00 PM'],['14:00','2:00 PM'],['16:00','4:00 PM'],['18:00','6:00 PM']];
+     $('homeTimes').innerHTML=slots.map(([t,label])=>{
+       const row=marked.find(x=>String(x.dt??'').includes(t));
+       const val=row?(row.w2??row.w??'?'):'?';
+       return '<div class="time-card">'+label+'<span>'+esc(val)+'</span></div>';
+     }).join('');
+   });
+   socket.addEventListener('close',()=>{
+     $('liveStatus').textContent='Cloudflare relay disconnected · reconnecting…';
+     setTimeout(connect,retryDelay);
+     retryDelay=Math.min(retryDelay*2,30000);
+   });
+   socket.addEventListener('error',()=>{
+     $('liveStatus').textContent='Cloudflare WebSocket connection error';
+     try{socket.close()}catch{}
+   });
+ }
+ connect();
+}
+refresh();startLive();setInterval(refresh,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});window.addEventListener('online',refresh);
+</script></body></html>
