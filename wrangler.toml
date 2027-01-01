@@ -1,4 +1,4 @@
-name = "thai2d"
+name = "thai2d-live"
 main = "cloudflare-worker.js"
 compatibility_date = "2026-12-31"
 
