@@ -105,7 +105,7 @@ function startLive(){
    reconnection:true,
    reconnectionAttempts:Infinity,
    timeout:10000,
-   transports:['websocket']
+   transports:['websocket','polling']
  });
  socket.on('connect',()=>$('liveStatus').textContent='Connected to HTTPS relay · waiting for original APK live_price event…');
  socket.on('disconnect',reason=>$('liveStatus').textContent='Relay disconnected ('+reason+') · reconnecting…');
