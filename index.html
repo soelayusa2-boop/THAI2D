@@ -40,6 +40,18 @@ th{color:#087f66}
   0%{transform:translateX(0)}
   100%{transform:translateX(-100%)}
 }
+/* 2D History New Styles */
+#history{background:#f4f6f8;overflow-y:auto}
+#history .panel{background:#f4f6f8;box-shadow:none;margin:0;padding:12px;border-radius:0}
+.history-header{background:#00a86b;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-radius:12px;margin-bottom:12px;font-size:18px;font-weight:700}
+.history-header .back-btn{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:0 8px 0 0}
+.history-header .ver{font-size:14px;font-weight:500}
+.history-date-section{margin-bottom:18px}
+.history-date-pill{background:#00a86b;color:#fff;font-size:15px;font-weight:600;padding:6px 20px;border-radius:20px;display:block;width:fit-content;margin:0 auto 14px;text-align:center}
+.history-cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.history-card{background:#fff;border-radius:12px;padding:12px 6px;text-align:center;box-shadow:0 3px 8px #0002;display:flex;flex-direction:column;justify-content:center;min-height:76px}
+.history-card .time-label{font-size:13px;font-weight:800;color:#202329;margin-bottom:4px}
+.history-card .win-num{font-size:19px;font-weight:900;color:#d63e50}
 @media(max-width:420px){
   .home-content{padding:8px 10px 6px}
   .brand-title{height:48px;font-size:20px;margin:12px 0 6px}
@@ -85,7 +97,19 @@ th{color:#087f66}
 <div class="status" id="globalStatus">Connecting to original APK live relay…</div>
 </div></section>
 <section id="thai" class="view" hidden><div class="panel"><h3>Thai 3D Results</h3><div id="thaiStatus" class="status"></div><div id="thaiData"></div></div></section>
-<section id="history" class="view" hidden><div class="panel"><h3>2D History</h3><div id="historyStatus" class="status"></div><div id="historyData"></div></div></section>
+
+<section id="history" class="view" hidden>
+  <div class="panel">
+    <div class="history-header">
+      <button class="back-btn" onclick="showTab('home')">←</button>
+      <span>History</span>
+      <span class="ver">v 1.0.0</span>
+    </div>
+    <div id="historyStatus" class="status"></div>
+    <div id="historyData"></div>
+  </div>
+</section>
+
 <section id="history3d" class="view" hidden><div class="panel"><h3>3D History</h3><div id="history3dStatus" class="status"></div><div id="history3dData"></div></div></section>
 <section id="holidays" class="view" hidden><div class="panel"><h3>Holidays</h3><div id="holidaysStatus" class="status"></div><div id="holidaysData"></div></div></section>
 <section id="live" class="view" hidden><div class="panel"><h3>2D Live</h3><div id="liveStatus" class="status">Connecting…</div><div id="liveData"></div><div id="liveRows"></div></div></section>
@@ -101,10 +125,75 @@ const $=id=>document.getElementById(id);
 function showTab(tab){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==tab)}
 function esc(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function table(rows){if(!Array.isArray(rows)||!rows.length)return '<p>No records returned.</p>';let keys=[...new Set(rows.slice(0,100).flatMap(x=>x&&typeof x==='object'?Object.keys(x):[]))].slice(0,12);return '<table><tr>'+keys.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr>'+rows.slice(0,200).map(r=>'<tr>'+keys.map(k=>'<td>'+esc(typeof r[k]==='object'?JSON.stringify(r[k]):r[k])+'</td>').join('')+'</tr>').join('')+'</table>'}
+
+/* 2D History Custom Renderer */
+function render2DHistory(rows){
+  if(!Array.isArray(rows)||!rows.length) return '<p>No records returned.</p>';
+  
+  const grouped = {};
+  rows.forEach(r => {
+    if(!r || !r.ResultDate) return;
+    const dateStr = String(r.ResultDate).slice(0,10); // YYYY-MM-DD
+    if(!grouped[dateStr]) grouped[dateStr] = [];
+    grouped[dateStr].push(r);
+  });
+
+  const sortedDates = Object.keys(grouped).sort((a,b)=>b.localeCompare(a));
+  
+  const timeSlotsOrder = [
+    ['18:00', '06:00 PM'],
+    ['16:00', '04:00 PM'],
+    ['14:00', '02:00 PM'],
+    ['12:00', '12:00 PM'],
+    ['10:00', '10:00 AM'],
+    ['08:00', '8:00 AM']
+  ];
+
+  return sortedDates.map(date => {
+    const items = grouped[date];
+    const byTime = {};
+    items.forEach(item => {
+      const dt = String(item.ResultDate||'');
+      const match = dt.match(/T(\d{2}):/);
+      const hour = match ? match[1]+':00' : '';
+      if(hour) byTime[hour] = item;
+    });
+
+    const cardsHtml = timeSlotsOrder.map(([hour, label]) => {
+      const item = byTime[hour];
+      const val = item ? (item.WinNum2 ?? item.WinNum ?? '?') : '?';
+      return `<div class="history-card"><div class="time-label">${label}</div><div class="win-num">${esc(val)}</div></div>`;
+    }).join('');
+
+    return `<div class="history-date-section">
+      <div class="history-date-pill">${esc(date)}</div>
+      <div class="history-cards-grid">${cardsHtml}</div>
+    </div>`;
+  }).join('');
+}
+
 async function get(url,status,target,unwrap){try{let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json(),rows=unwrap(j);$(status).textContent='Updated '+new Date().toLocaleTimeString();$(target).innerHTML=Array.isArray(rows)?table(rows):'<pre>'+esc(JSON.stringify(rows,null,2))+'</pre>'}catch(e){$(status).textContent='Cannot load: '+e.message}}
+
+async function getHistory(){
+  try {
+    let r = await fetch(HISTORY_PROXY_URL+'/api/history', {cache:'no-store'});
+    if(!r.ok) throw Error('HTTP '+r.status);
+    let j = await r.json();
+    let rows = j?.Data ?? j;
+    $('historyStatus').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    if(Array.isArray(rows)){
+      $('historyData').innerHTML = render2DHistory(rows);
+    } else {
+      $('historyData').innerHTML = '<pre>'+esc(JSON.stringify(rows,null,2))+'</pre>';
+    }
+  } catch(e) {
+    $('historyStatus').textContent = 'Cannot load: ' + e.message;
+  }
+}
+
 function refresh(){
   get(API_PROXY_URL+'/api/thai3d','thaiStatus','thaiData',j=>j?.data?.rows??j);
-  get(HISTORY_PROXY_URL+'/api/history','historyStatus','historyData',j=>j?.Data??j);
+  getHistory();
   get(base+'/api/history3d','history3dStatus','history3dData',j=>j?.Data??j);
   get(base+'/api/holidays','holidaysStatus','holidaysData',j=>j?.data??j?.Data??j);
   get(API_PROXY_URL+'/api/ttdlive','live3dStatus','live3dFrame',j=>{
