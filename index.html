@@ -21,9 +21,9 @@ th{color:#087f66}
 .warn{color:#a65d00;line-height:1.5}
 #home{padding-bottom:0;background:#e8ecef;position:relative;height:100vh}
 .hero-bg{height:42vh;background:linear-gradient(90deg,#17202b 0 50%,#ed1c35 50% 100%);border-radius:0 0 30px 30px;position:absolute;top:0;left:0;right:0;z-index:0}
-.home-content{position:relative;z-index:1;padding:8px 14px 6px;height:100%;display:flex;flex-direction:column;justify-content:space-between}
-.brand-title{height:44px;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;margin:0 0 6px;color:#292929;box-shadow:0 4px 10px #0002;flex-shrink:0}
-.live-card{flex:1;border-radius:24px;background:#fff;box-shadow:0 6px 14px #0002;padding:8px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:6px;min-height:0}
+.home-content{position:relative;z-index:1;padding:8px 14px 6px;height:100%;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
+.brand-title{height:44px;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;margin:0 0 6px;color:#292929;box-shadow:0 4px 10px #0002;flex-shrink:0;position:sticky;top:0;z-index:3}
+.live-card{flex:1;border-radius:24px;background:#fff;box-shadow:0 6px 14px #0002;padding:8px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:6px;min-height:0;overflow:hidden}
 .big-number{font-size:clamp(46px,12vw,76px);font-weight:900;line-height:1.05;color:#009b70;margin:0 0 4px}
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;padding:0 6px}
 .metric{background:#fbf0ef;border-radius:10px;padding:5px 4px;font-size:16px;font-weight:800}
@@ -55,6 +55,20 @@ th{color:#087f66}
   .home-actions{gap:5px;margin-top:5px}
   .home-actions button{font-size:12px;height:34px;border-radius:9px}
   .ticker{font-size:15px;margin:5px 0 0}
+  .status{font-size:9px}
+}
+@media(max-height:700px){
+  .home-content{padding:6px 10px 4px}
+  .brand-title{height:36px;font-size:17px;margin-bottom:4px}
+  .live-card{padding:4px 8px;margin-bottom:4px}
+  .big-number{font-size:40px}
+  .metric{font-size:13px;padding:3px 2px}
+  .metric span{font-size:13px}
+  .updated{font-size:10px;margin-top:3px}
+  .time-card{height:46px;font-size:11px}
+  .time-card span{font-size:15px}
+  .home-actions button{height:32px;font-size:11px}
+  .ticker{font-size:13px;margin:4px 0 0}
   .status{font-size:9px}
 }
 </style></head><body>
