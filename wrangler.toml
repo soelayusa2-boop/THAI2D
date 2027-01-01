@@ -1,0 +1,11 @@
+name = "thai2d"
+main = "cloudflare-worker.js"
+compatibility_date = "2026-12-31"
+
+[[durable_objects.bindings]]
+name = "LIVE_RELAY"
+class_name = "LiveRelay"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LiveRelay"]
