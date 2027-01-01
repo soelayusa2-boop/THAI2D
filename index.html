@@ -79,7 +79,7 @@ const HISTORY_PROXY_URL=API_PROXY_URL;
 const $=id=>document.getElementById(id);
 function showTab(tab){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==tab)}
 function esc(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function table(rows){if(!Array.isArray(rows)||!rows.length)return '<p>No records returned.</p>';let keys=[...new Set(rows.slice(0,100).flatMap(x=>x&&typeof x==='object'?Object.keys(x):[]))].slice(0,12);return '<table><tr>'+keys.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr>'+rows.slice(0,200).map(r=>'<tr>'+keys.map(k=>'<td>'+esc(typeof r[k]==='object'?JSON.stringify(r[k]):r[k])+'</td>').join('')+'</tr>').join('')}</table>'}
+function table(rows){if(!Array.isArray(rows)||!rows.length)return '<p>No records returned.</p>';let keys=[...new Set(rows.slice(0,100).flatMap(x=>x&&typeof x==='object'?Object.keys(x):[]))].slice(0,12);return '<table><tr>'+keys.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr>'+rows.slice(0,200).map(r=>'<tr>'+keys.map(k=>'<td>'+esc(typeof r[k]==='object'?JSON.stringify(r[k]):r[k])+'</td>').join('')+'</tr>').join('')+'</table>'}
 async function get(url,status,target,unwrap){try{let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json(),rows=unwrap(j);$(status).textContent='Updated '+new Date().toLocaleTimeString();$(target).innerHTML=Array.isArray(rows)?table(rows):'<pre>'+esc(JSON.stringify(rows,null,2))+'</pre>'}catch(e){$(status).textContent='Cannot load: '+e.message}}
 function refresh(){
   get(API_PROXY_URL+'/api/thai3d','thaiStatus','thaiData',j=>j?.data?.rows??j);
